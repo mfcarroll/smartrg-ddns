@@ -121,7 +121,7 @@ In testing, the router completed a TLS handshake with a self-signed certificate 
 ### What plain HTTP exposes
 
 - **Your ACS credentials.** The user name and password cross the internet readable. Someone who can see that traffic could send a check-in of their own and point your hostname at their address. The router's next check-in puts it back.
-- **Control of the router.** TR-069 lets the ACS send commands in its replies: change any setting, reboot, factory reset, or install firmware. Anyone who can intercept or redirect the router's check-ins can reply in the Worker's place and send those commands. That takes access to the network path between your home and Cloudflare, or control of the DNS answers your router receives. The router's original TekSavvy setting has the same exposure, because the router doesn't check that server's certificate either.
+- **Control of the router.** TR-069 lets the ACS send commands in its replies: change any setting, reboot, factory reset, or install firmware. Anyone who can intercept or redirect the router's check-ins can reply in the Worker's place and send those commands. That takes access to the network path between your home and Cloudflare, or control of the DNS answers your router receives. The router's original TekSavvy setting has the same exposure, because the router doesn't check that server's certificate either. To close it, see [Turning TR-069 off instead](#turning-tr-069-off-instead).
 
 ### Other limits
 
@@ -130,6 +130,26 @@ In testing, the router completed a TLS handshake with a self-signed certificate 
 - Not tested: whether your ISP's provisioning restores its own ACS URL, for example after a reboot.
 - If Cloudflare ever redirects `workers.dev` to HTTPS, check-ins will stop, and the log will go quiet.
 - One Worker serves one router and one hostname.
+
+## Turning TR-069 off instead
+
+If you don't need DDNS, you can stop the router from contacting any ACS. Nobody can then answer its check-ins, so nobody can send it commands through TR-069.
+
+1. On the TR69 page, set **ACS URL** to `http://127.0.0.1:9/`. Nothing listens on port 9 of the router, so each attempt fails at once and never leaves the router.
+2. Click **Apply/Save**.
+
+Don't use a spare private address, such as an unused one on your LAN. A device that later gets that address could answer as the ACS. Use an IP address rather than a hostname, so no DNS answer can redirect it.
+
+On the tested router:
+
+- The router accepted `http://127.0.0.1:9/` and kept it after the page reloaded.
+- Pointed at a closed port, the router retried only that address, with gaps growing from 5 seconds to over 3 minutes. It never fell back to another ACS.
+- Not tested: whether the setting survives a reboot, or whether the ISP's provisioning restores its own ACS URL.
+
+What this setting leaves open:
+
+- The router still listens on TCP port 30005, where an ACS asks it to check in early, and that port answers from the internet. A request there only makes the router try the dead address, but it is still an old HTTP server facing the internet.
+- Cable modems normally get firmware through the cable operator's provisioning (DOCSIS), not TR-069, so this setting shouldn't block those updates. Not verified.
 
 ## Tested with
 
