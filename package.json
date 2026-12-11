@@ -1,0 +1,12 @@
+{
+  "name": "smartrg-ddns",
+  "version": "1.0.0",
+  "description": "Dynamic DNS for SmartRG SR808ac routers through their TR-069 client and a Cloudflare Worker",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "deploy": "npx wrangler deploy"
+  }
+}

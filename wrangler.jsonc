@@ -1,0 +1,12 @@
+{
+  "name": "smartrg-ddns",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-03",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  }
+  // Settings are secrets, set with `npx wrangler secret put <NAME>`, so a fork's
+  // config holds none of them. See the README for the list.
+}
